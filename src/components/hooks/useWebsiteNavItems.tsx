@@ -1,10 +1,13 @@
 import {
   AlignEndHorizontal,
+  Bug,
   ChartPie,
   Clock,
   Eye,
   Flame,
   HeartPulse,
+  Megaphone,
+  Search,
   Sheet,
   Tag,
   User,
@@ -12,12 +15,14 @@ import {
   Video,
 } from '@/components/icons';
 import { Funnel, Gauge, Lightning, Magnet, Money, Network, Path, Target } from '@/components/svg';
+import { useConfig } from './useConfig';
 import { useMessages } from './useMessages';
 import { useNavigation } from './useNavigation';
 
 export function useWebsiteNavItems(websiteId: string) {
   const { t, labels } = useMessages();
   const { pathname, renderUrl } = useNavigation();
+  const config = useConfig();
   const resetParams = {
     search: undefined,
     page: undefined,
@@ -56,18 +61,6 @@ export function useWebsiteNavItems(websiteId: string) {
           path: renderPath('/sessions'),
         },
         {
-          id: 'realtime',
-          label: t(labels.realtime),
-          icon: <Clock />,
-          path: renderPath('/realtime'),
-        },
-        {
-          id: 'performance',
-          label: t(labels.performance),
-          icon: <Gauge />,
-          path: renderPath('/performance'),
-        },
-        {
           id: 'compare',
           label: t(labels.compare),
           icon: <AlignEndHorizontal />,
@@ -79,6 +72,17 @@ export function useWebsiteNavItems(websiteId: string) {
           icon: <Sheet />,
           path: renderPath('/breakdown'),
         },
+        // Google Search Console is a Cloud integration.
+        ...(config?.cloudMode
+          ? [
+              {
+                id: 'search-console',
+                label: t('searchConsole.searches'),
+                icon: <Search />,
+                path: renderPath('/search-console'),
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -148,6 +152,17 @@ export function useWebsiteNavItems(websiteId: string) {
     {
       label: t(labels.growth),
       items: [
+        // Google Ads is a Cloud integration.
+        ...(config?.cloudMode
+          ? [
+              {
+                id: 'google-ads',
+                label: t('googleAds.ads'),
+                icon: <Megaphone />,
+                path: renderPath('/google-ads'),
+              },
+            ]
+          : []),
         {
           id: 'utm',
           label: t(labels.utm),
@@ -168,11 +183,39 @@ export function useWebsiteNavItems(websiteId: string) {
         },
       ],
     },
+    {
+      label: t(labels.monitoring),
+      items: [
+        {
+          id: 'realtime',
+          label: t(labels.realtime),
+          icon: <Clock />,
+          path: renderPath('/realtime'),
+        },
+        {
+          id: 'performance',
+          label: t(labels.performance),
+          icon: <Gauge />,
+          path: renderPath('/performance'),
+        },
+        {
+          id: 'errors',
+          label: t('errorTracking.title'),
+          icon: <Bug />,
+          path: renderPath('/errors'),
+        },
+      ],
+    },
   ];
 
   const selectedKey = items
     .flatMap(e => e.items)
-    .find(({ path }) => path && pathname.endsWith(path.split('?')[0]))?.id;
+    .find(
+      ({ path }) =>
+        path &&
+        (pathname.endsWith(path.split('?')[0]) ||
+          (path.split('?')[0].endsWith('/errors') && pathname.includes('/errors/'))),
+    )?.id;
 
   return { items, selectedKey, renderPath };
 }
