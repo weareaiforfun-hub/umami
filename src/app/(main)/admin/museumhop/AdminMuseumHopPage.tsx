@@ -501,7 +501,7 @@ function WishList({ w }: { w: Wishes }) {
               paddingY="2"
               style={{ borderTop: '1px solid var(--base-color-200, #eee)' }}
             >
-              <Text size="1" color="muted">
+              <Text size="xs" color="muted">
                 {fmtDate(r.at)}
                 {r.events.length ? ` · ${r.events.map(e => WISH_EVENTS[e] ?? e).join(', ')}` : ''}
                 {r.email ? ` · ${r.email}` : ''}
